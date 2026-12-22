@@ -446,12 +446,12 @@ export const PortfolioSections: React.FC = () => {
               B.Tech. Lateral Artificial Intelligence &bull; Ahmedabad, India
             </p>
             
-            {/* Signature Philosophy Quote */}
+            {/* Signature Identity */}
             <div className="pt-2 pl-1 flex items-center gap-3">
               <div className="w-8 h-[1px] bg-luxury-gold/60" />
-              <blockquote className="font-serif italic text-sm md:text-lg text-neutral-200 tracking-wide font-light">
-                &ldquo;<span className="text-luxury-gold">The Engineer</span> Who Can Understand <span className="text-luxury-gold">Psychology</span>&rdquo;
-              </blockquote>
+              <span className="font-serif text-sm md:text-lg text-luxury-gold tracking-[0.35em] uppercase font-light">
+                POLYMATH
+              </span>
             </div>
             
             {/* Socials Link Row */}
@@ -516,7 +516,7 @@ export const PortfolioSections: React.FC = () => {
             </h2>
             
             <p className="font-sans text-neutral-400 leading-relaxed font-light text-base">
-              Known as <span className="text-luxury-gold font-serif italic">&ldquo;The Engineer Who Can Understand Psychology,&rdquo;</span> I bridge the gap between advanced artificial intelligence architectures and deep human experience. From engineering sovereign Life Operating Systems (Dhruva OS) with hands-free neural voice control to training production machine learning models and quantitative valuation engines, I build end-to-end solutions that elevate human potential.
+              I bridge the gap between advanced artificial intelligence architectures and deep human experience. From engineering sovereign Life Operating Systems (Dhruva OS) with hands-free neural voice control to training production machine learning models and quantitative valuation engines, I build end-to-end solutions that elevate human potential.
             </p>
           </motion.div>
 
