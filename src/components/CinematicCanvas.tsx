@@ -40,6 +40,15 @@ export const CinematicCanvas: React.FC = () => {
   // Store preloaded image elements
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const currentFrameRef = useRef<number>(0);
+  const safeTopRef = useRef<number>(80);
+
+  // Measure the floating navbar so the hero portrait stays cleanly below it
+  const updateSafeTop = () => {
+    const navEl = document.querySelector('header nav');
+    const headerBottom = navEl ? navEl.getBoundingClientRect().bottom : 68;
+    const desiredTop = Math.ceil(headerBottom + 12);
+    safeTopRef.current = Math.max(72, Math.min(desiredTop, Math.floor(window.innerHeight * 0.28)));
+  };
 
   // Preload image frames
   useEffect(() => {
@@ -97,26 +106,36 @@ export const CinematicCanvas: React.FC = () => {
     // Clear Canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Cover scale math (similar to CSS object-fit: cover)
+    // Reserve top space below the floating navbar so head & face are never covered
     const imgWidth = img.width;
     const imgHeight = img.height;
     const canvasWidth = canvas.width;
     const canvasHeight = canvas.height;
+    const safeTop = safeTopRef.current;
+    const availableHeight = Math.max(1, canvasHeight - safeTop);
 
     const imgRatio = imgWidth / imgHeight;
-    const canvasRatio = canvasWidth / canvasHeight;
+    const areaRatio = canvasWidth / availableHeight;
 
     let drawWidth = canvasWidth;
-    let drawHeight = canvasHeight;
+    let drawHeight = availableHeight;
     let offsetX = 0;
-    let offsetY = 0;
+    let offsetY = safeTop;
 
-    if (canvasRatio > imgRatio) {
+    if (areaRatio > imgRatio) {
+      // Wide/short viewports: fill width and anchor top of frame below the navbar
       drawHeight = canvasWidth / imgRatio;
-      offsetY = (canvasHeight - drawHeight) / 2;
+      offsetY = safeTop;
     } else {
-      drawWidth = canvasHeight * imgRatio;
+      // Taller/portrait viewports: fill remaining height and center horizontally
+      drawWidth = availableHeight * imgRatio;
       offsetX = (canvasWidth - drawWidth) / 2;
+      offsetY = safeTop;
+    }
+
+    // Seamlessly extend the top studio backdrop row behind the floating navbar
+    if (safeTop > 0) {
+      ctx.drawImage(img, 0, 0, imgWidth, 2, offsetX, 0, drawWidth, safeTop + 1);
     }
 
     ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
@@ -130,6 +149,7 @@ export const CinematicCanvas: React.FC = () => {
     const handleResize = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
+      updateSafeTop();
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       drawFrame(currentFrameRef.current);
@@ -308,7 +328,7 @@ export const CinematicCanvas: React.FC = () => {
       />
 
       {/* 5. Cinematic Overlay Narrative Texts */}
-      <div className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-32 pointer-events-none">
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-[clamp(4rem,11vh,8rem)] pointer-events-none">
         <div className="w-full max-w-4xl text-center px-6">
           <AnimatePresence mode="wait">
             <motion.h1
@@ -332,7 +352,7 @@ export const CinematicCanvas: React.FC = () => {
           animate={{ opacity: 0.5 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
+          className="absolute bottom-4 sm:bottom-8 md:bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
         >
           <div className="w-[1.5px] h-10 bg-gradient-to-b from-white to-transparent relative overflow-hidden">
             <motion.div 
